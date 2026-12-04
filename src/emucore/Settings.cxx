@@ -110,6 +110,7 @@ Settings::Settings()
   // Sound options
   setPermanent(AudioSettings::SETTING_ENABLED, AudioSettings::DEFAULT_ENABLED);
   setPermanent(AudioSettings::SETTING_VOLUME, AudioSettings::DEFAULT_VOLUME);
+  setPermanent(AudioSettings::SETTING_TIA_VOLUME, AudioSettings::DEFAULT_TIA_VOLUME);
   setPermanent(AudioSettings::SETTING_PRESET, I32(AudioSettings::DEFAULT_PRESET));
   setPermanent(AudioSettings::SETTING_SAMPLE_RATE, AudioSettings::DEFAULT_SAMPLE_RATE);
   setPermanent(AudioSettings::SETTING_RESAMPLING_QUALITY, I32(AudioSettings::DEFAULT_RESAMPLING_QUALITY));
@@ -131,7 +132,6 @@ Settings::Settings()
   setPermanent("joydeadzone", "13");
   setPermanent("joyallow4", "false");
   setPermanent("autofire", "0");
-  setPermanent("autofirerate", "0");
   setPermanent("usemouse", "analog");
   setPermanent("grabmouse", "true");
   setPermanent("cursor", "2");
@@ -222,6 +222,7 @@ Settings::Settings()
   setPermanent("loglevel", I32(Logger::Level::INFO));
   setPermanent("logtoconsole", "0");
   setPermanent("avoxport", "");
+  setPermanent("avoxmode", "emulated");
   setPermanent("fastscbios", "true");
   setPermanent("threads", "false");
   setTemporary("romloadcount", "0");
@@ -486,6 +487,7 @@ void Settings::validate()
   setValue("dejitter.diff", BSPF::clamp(getInt("dejitter.diff"), Paddles::MIN_DEJITTER,            Paddles::MAX_DEJITTER));
   setValue("dsense",        BSPF::clamp(getInt("dsense"),        Paddles::MIN_DIGITAL_SENSE,       Paddles::MAX_DIGITAL_SENSE));
   setValue("msense",        BSPF::clamp(getInt("msense"),        Controller::MIN_MOUSE_SENSE,       Controller::MAX_MOUSE_SENSE));
+  setValue("autofire",      BSPF::clamp(getInt("autofire"),      0,                                30));
 
   clampSetting("cursor",     0, 3,  2);
   clampSetting("tsense",     1, 20, 10);
@@ -573,7 +575,11 @@ void Settings::usage()
     << "  -bezel.win.bottom  <0-40>      Set bottom bezel window position [%]\n\n"
   #ifdef SOUND_SUPPORT
     << "  -audio.enabled            <1|0>      Enable audio\n"
-    << "  -audio.volume             <0-100>    Volume\n"
+    << "  -audio.volume             <0-100>    Master volume\n"
+    << "  -audio.tia_volume         <0-100>    TIA volume, relative to the master\n"
+    << "                                       volume; 0 silences the TIA while\n"
+    << "                                       leaving AtariVox speech and KidVid\n"
+    << "                                       audio audible\n"
     << "  -audio.device             <number>   ID of the audio device (0 = default)\n"
     << "  -audio.preset             <1-5>      Audio preset (or 1 for custom)\n"
     << "  -audio.sample_rate        <number>   Output sample rate (44100|48000|96000)\n"
@@ -634,8 +640,8 @@ void Settings::usage()
     << "  -tsense         <1-20>         Sensitivity of mouse emulated trackball movement\n"
     << "  -dcsense        <1-20>         Sensitivity of digital emulated driving controller\n"
     << "                                  movement\n"
-    << "  -autofire     <1|0>            Enable fire button autofire\n"
-    << "  -autofirerate <0-30>           Set fire button's autofire rate (0 means off)\n"
+    << "  -autofire     <0-30>           Set fire button's autofire rate in Hz (0 means\n"
+    << "                                  off)\n"
     << "  -saport       <lr|rl>          How to assign virtual ports to multiple\n"
     << "                                  Stelladaptor/2600-daptors\n"
     << "  -modcombo     <1|0>            Enable modifier key combos\n"
@@ -722,6 +728,11 @@ void Settings::usage()
     << "  -basic_settings <0|1>          Display only a basic settings dialog\n"
     << "  -avoxport     <name>           The name of the serial port where an AtariVox is\n"
     << "                                  connected\n"
+    << "  -avoxmode     <emulated|device>\n"
+    << "                                 Whether AtariVox speech is emulated (default), or\n"
+    << "                                  comes from a real device on the serial port.\n"
+    << "                                  Device falls back to emulated when it is not\n"
+    << "                                  reachable\n"
     << "  -holdreset                     Start the emulator with the Game Reset switch\n"
     << "                                  held down\n"
     << "  -holdselect                    Start the emulator with the Game Select switch\n"

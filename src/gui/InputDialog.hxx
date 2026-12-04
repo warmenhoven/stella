@@ -77,10 +77,13 @@ class InputDialog : public Dialog
     // Update a dejitter slider's value label ("Off" at 0)
     void updateDejitterAveraging();
     void updateDejitterReaction();
-    // Enables/disables the rate slider with the Autofire checkbox, and updates its label
+    // Updates the Autofire rate slider's value label ("Off" at 0)
     void updateAutoFireRate();
     // Erases the AtariVox/SaveKey EEPROM on whichever port has one
     void eraseEEPROM();
+    // Enables the serial port pop-up only for a real AtariVox device, then
+    // preselecting the first port detected if none is chosen
+    void handleAVoxModeState();
 
   private:
     // Command ids for the sliders/pop-ups/buttons across both tabs, dispatched
@@ -93,12 +96,12 @@ class InputDialog : public Dialog
         DejitterBaseChanged       = GuiCmd::of("InputDialog.DejitterBaseChanged"),
         DejitterDiffChanged       = GuiCmd::of("InputDialog.DejitterDiffChanged"),
         DigitalPaddleSpeedChanged = GuiCmd::of("InputDialog.DigitalPaddleSpeedChanged"),
-        AutoFireChanged           = GuiCmd::of("InputDialog.AutoFireChanged"),
         AutoFireRate              = GuiCmd::of("InputDialog.AutoFireRate"),
         TrackBallSpeedChanged     = GuiCmd::of("InputDialog.TrackBallSpeedChanged"),
         DrivingSpeedChanged       = GuiCmd::of("InputDialog.DrivingSpeedChanged"),
         ControllerDatabase        = GuiCmd::of("InputDialog.ControllerDatabase"),
         EraseEeprom               = GuiCmd::of("InputDialog.EraseEeprom"),
+        AVoxModeChanged           = GuiCmd::of("InputDialog.AVoxModeChanged"),
         MouseControlChanged       = GuiCmd::of("InputDialog.MouseControlChanged"),
         CursorStateChanged        = GuiCmd::of("InputDialog.CursorStateChanged"),
         MousePaddleSpeedChanged   = GuiCmd::of("InputDialog.MousePaddleSpeedChanged");
@@ -112,7 +115,8 @@ class InputDialog : public Dialog
     // Tab 2: Devices & Ports
     CheckboxWidget*   mySAPort{nullptr};
 
-    LabelWidget* myAVoxPortLbl{nullptr};
+    LabelWidget* myAVoxModeLbl{nullptr};
+    PopUpWidget*      myAVoxMode{nullptr};
     PopUpWidget*      myAVoxPort{nullptr};
 
     LabelWidget*    myDigitalDeadzoneLbl{nullptr};
@@ -130,7 +134,6 @@ class InputDialog : public Dialog
     LabelWidget*    myDPaddleSpeedLbl{nullptr};
     SliderWidget*   myDPaddleSpeed{nullptr};
     LabelWidget*    myAnalogPaddleLbl{nullptr};
-    CheckboxWidget* myAutoFire{nullptr};
     LabelWidget*    myAutoFireRateLbl{nullptr};
     SliderWidget*   myAutoFireRate{nullptr};
     CheckboxWidget* myAllowAll4{nullptr};

@@ -15,6 +15,8 @@
 // this file, and for a DISCLAIMER OF ALL WARRANTIES.
 //============================================================================
 
+#include "FSNode.hxx"
+#include "Logger.hxx"
 #include "MT24LC256.hxx"
 #include "System.hxx"
 #include "SaveKey.hxx"
@@ -22,15 +24,7 @@
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 SaveKey::SaveKey(Jack jack, const Event& event, const System& system,
                  const FSNode& eepromfile, const onMessageCallback& callback)
-  : SaveKey(jack, event, system, eepromfile, callback, Controller::Type::SaveKey)
-{
-}
-
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-SaveKey::SaveKey(Jack jack, const Event& event, const System& system,
-                 const FSNode& eepromfile, const onMessageCallback& callback,
-                 Type type)
-  : Controller(jack, event, system, type),
+  : Controller(jack, event, system, Controller::Type::SaveKey),
     myEEPROM{std::make_unique<MT24LC256>(eepromfile, system, callback)}
 {
   setPin(DigitalPin::One, true);
@@ -119,4 +113,52 @@ bool SaveKey::save(Serializer& out) const
 bool SaveKey::load(Serializer& in)
 {
   return Controller::load(in) && myEEPROM->load(in);
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+FSNode SaveKey::eepromFile(const FSNode& nvramDir)
+{
+  FSNode file = nvramDir;
+  file /= "savekey_eeprom.dat";
+  FSNode oldFile = nvramDir;
+  oldFile /= "atarivox_eeprom.dat";
+  if(!oldFile.exists())
+    return file;
+
+  // Blank pages of the SaveKey file are filled from the old AtariVox file;
+  // where both hold data, the SaveKey page is kept
+  static constexpr size_t SIZE = MT24LC256::FLASH_SIZE;
+  static constexpr size_t PAGE = MT24LC256::PAGE_SIZE;
+  ByteArray data, oldData;
+  try
+  {
+    if(oldFile.read(oldData) == SIZE)
+    {
+      if(!file.exists() || file.read(data) != SIZE)
+        data.assign(SIZE, MT24LC256::INITIAL_VALUE);
+
+      const auto isBlank = [](ByteSpan page) {
+        return std::ranges::all_of(page, [](uInt8 b) {
+          return b == MT24LC256::INITIAL_VALUE;
+        });
+      };
+      const ByteMSpan merged{data};
+      const ByteSpan old{oldData};
+      for(size_t i = 0; i < SIZE; i += PAGE)
+        if(isBlank(merged.subspan(i, PAGE)))
+          std::ranges::copy(old.subspan(i, PAGE), merged.subspan(i, PAGE).begin());
+      if(file.write(data) != SIZE)
+        return file;
+    }
+  }
+  catch(...)
+  {
+    Logger::error(std::format("ERROR merging {} into {}", oldFile.getPath(), file.getPath()));
+    return file;
+  }
+  Logger::info(std::format("Merged {} into {}", oldFile.getPath(), file.getPath()));
+  // Keep the old file, renamed so the merge only happens once
+  oldFile.rename(oldFile.getPath() + ".old");
+
+  return file;
 }

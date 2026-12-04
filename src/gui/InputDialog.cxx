@@ -39,6 +39,11 @@
 #include "MediaFactory.hxx"
 #include "InputDialog.hxx"
 
+namespace {
+  // Shown in the serial port pop-up when there are no ports to offer
+  constexpr string_view NO_SERIAL_PORTS = "None detected";
+}  // namespace
+
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 InputDialog::InputDialog(OSystem& osystem, DialogContainer& parent,
                          const GUI::Font& font)
@@ -199,11 +204,8 @@ void InputDialog::addDevicePortTab()
   myDPaddleSpeed->setToolTip(Event::DecDigitalSense, Event::IncDigitalSense);
   wid.push_back(myDPaddleSpeed);
 
-  myAutoFire = new CheckboxWidget(pane, _font, "Autofire", Cmd::AutoFireChanged);
-  myAutoFire->setToolTip(Event::ToggleAutoFire);
-  wid.push_back(myAutoFire);
-
-  myAutoFireRateLbl = new LabelWidget(pane, _font, "Rate");
+  // Autofire rate; 'Off' turns autofire off
+  myAutoFireRateLbl = new LabelWidget(pane, _font, "Autofire rate");
   myAutoFireRate = new SliderWidget(pane, _font, swidth, Cmd::AutoFireRate, 5, "Hz");
   myAutoFireRate->setMinValue(0); myAutoFireRate->setMaxValue(30);
   myAutoFireRate->setTickmarkIntervals(6);
@@ -238,9 +240,16 @@ void InputDialog::addDevicePortTab()
                                          "Erase EEPROM", Cmd::EraseEeprom);
   wid.push_back(myEraseEEPROMButton);
 
-  // Add AtariVox serial port
-  myAVoxPortLbl = new LabelWidget(pane, _font, "AtariVox serial port");
-  myAVoxPort = new PopUpWidget(pane, _font, 1, VariantList{}, Cmd::CursorStateChanged);
+  // AtariVox speech: emulated, or a real device on the serial port
+  VariantList modes;
+  VarList::push_back(modes, "Emulated", "emulated");
+  VarList::push_back(modes, "Real device", "device");
+  myAVoxModeLbl = new LabelWidget(pane, _font, "AtariVox speech");
+  myAVoxMode = new PopUpWidget(pane, _font, modes, Cmd::AVoxModeChanged);
+  wid.push_back(myAVoxMode);
+
+  // AtariVox serial port, beside the speech pop-up and used only for a real device
+  myAVoxPort = new PopUpWidget(pane, _font, 1, VariantList{}, GuiCmd::None);
   myAVoxPort->setEditable(true);
   wid.push_back(myAVoxPort);
 
@@ -268,14 +277,10 @@ void InputDialog::addDevicePortTab()
     GUI::alignLabels({{myDigitalDeadzoneLbl}, {myAnalogDeadzoneLbl},
                       {myPaddleSpeedLbl, INDENT}, {myPaddleLinearityLbl, INDENT},
                       {myDejitterBaseLbl, INDENT}, {myDejitterDiffLbl, INDENT},
-                      {myDPaddleSpeedLbl}});
-    // The Autofire rate keeps its own column: it sits beside a checkbox rather
-    // than in the slider column above, so it lines up with nothing
-    GUI::alignLabels({{myAutoFireRateLbl}});
+                      {myDPaddleSpeedLbl}, {myAutoFireRateLbl}});
 
-    // The serial port pop-up keeps its own column (it lines up with nothing),
-    // but it still wants the clearance between a label and the box beside it
-    GUI::alignLabels({{myAVoxPortLbl}});
+    // The AtariVox speech label lines up with nothing, but wants the clearance
+    GUI::alignLabels({{myAVoxModeLbl}});
 
     // Every row is as tall as what it holds (addAuto), so no height is stated and the
     // rows follow the font on their own
@@ -294,14 +299,7 @@ void InputDialog::addDevicePortTab()
     col.addSpace(VGAP);
     col.addAuto(labeledRow(myDPaddleSpeedLbl, myDPaddleSpeed));
     col.addSpace(VGAP);
-    // The Autofire rate slider sits beside its checkbox, yet its track still
-    // lines up with the sliders above: the checkbox takes the shared label
-    // column, less the slider's own label
-    auto autofireRow = std::make_unique<BoxLayout>(Dir::Horizontal);
-    autofireRow->addFixed(anchoredItem(myAutoFire),
-                          myDPaddleSpeedLbl->getWidth() - myAutoFireRateLbl->getWidth());
-    autofireRow->addStretch(labeledRow(myAutoFireRateLbl, myAutoFireRate));
-    col.addAuto(std::move(autofireRow));
+    col.addAuto(labeledRow(myAutoFireRateLbl, myAutoFireRate));
     col.addSpace(VGAP);
     col.addAuto(anchoredItem(myAllowAll4));
     col.addSpace(VGAP);
@@ -331,10 +329,13 @@ void InputDialog::addDevicePortTab()
     col.addAuto(std::move(portsRow));
 
     col.addSpace(VGAP * 3);
-    // The serial-port pop-up widens with the dialog and keeps its own height (it
-    // asks for no width of its own: the event mapper's list is what sets the
-    // dialog's width, and a port name needs far less than that)
-    col.addAuto(labeledRow(myAVoxPortLbl, myAVoxPort, 0, 0, true));
+    // AtariVox speech and its serial port share one row; the port pop-up fills
+    // what is left (the event mapper's list sets the dialog's width, not it)
+    auto avoxRow = std::make_unique<BoxLayout>(Dir::Horizontal);
+    avoxRow->addAuto(labeledRow(myAVoxModeLbl, myAVoxMode));
+    avoxRow->addSpace(fontWidth());
+    avoxRow->addStretch(alignedItem(myAVoxPort, HAlign::Fill, VAlign::Center));
+    col.addAuto(std::move(avoxRow));
   });
 }
 
@@ -487,11 +488,9 @@ void InputDialog::loadConfig()
   // Driving controller speed
   myDrivingSpeed->setValue(settings.getInt("dcsense"));
 
-  // Autofire
-  myAutoFire->setState(settings.getBool("autofire"));
-
   // Autofire rate
-  myAutoFireRate->setValue(settings.getInt("autofirerate"));
+  myAutoFireRate->setValue(settings.getInt("autofire"));
+  updateAutoFireRate();
 
   // AtariVox serial port
   const string& avoxport = settings.getString("avoxport");
@@ -503,10 +502,14 @@ void InputDialog::loadConfig()
   if(!avoxport.empty() && !BSPF::contains(ports, avoxport))
     VarList::push_back(items, avoxport, avoxport);
   if(items.empty())
-    VarList::push_back(items, "None detected");
+    VarList::push_back(items, NO_SERIAL_PORTS);
 
   myAVoxPort->addItems(items);
   myAVoxPort->setSelected(avoxport);
+
+  // AtariVox speech
+  myAVoxMode->setSelected(settings.getString("avoxmode"), "emulated");
+  handleAVoxModeState();
 
   // EEPROM erase (only enable in emulation mode and for valid controllers)
   if(instance().hasConsole())
@@ -570,12 +573,9 @@ void InputDialog::saveConfig()
   Paddles::setDigitalSensitivity(sensitivity);
 
   // Autofire mode & rate
-  const bool enabled = myAutoFire->getState();
-  settings.setValue("autofire", enabled);
-  Controller::setAutoFire(enabled);
-
+  // Autofire rate
   const int rate = myAutoFireRate->getValue();
-  settings.setValue("autofirerate", rate);
+  settings.setValue("autofire", rate);
   Controller::setAutoFireRate(rate);
 
   // Allow all 4 joystick directions
@@ -589,8 +589,11 @@ void InputDialog::saveConfig()
   // Left & right ports
   instance().eventHandler().mapStelladaptors(mySAPort->getState() ? "rl" : "lr");
 
-  // AtariVox serial port
-  settings.setValue("avoxport", myAVoxPort->getText());
+  // AtariVox speech and serial port
+  settings.setValue("avoxmode", myAVoxMode->getSelectedTag().toString());
+  // The 'none detected' placeholder is not a port name
+  const string& avoxport = myAVoxPort->getText();
+  settings.setValue("avoxport", avoxport == NO_SERIAL_PORTS ? "" : avoxport);
 
   // *** Mouse ***
   // Use mouse as a controller
@@ -655,11 +658,9 @@ void InputDialog::setDefaults()
       // Paddle speed (digital)
       myDPaddleSpeed->setValue(10);
 
-      // Autofire
-      myAutoFire->setState(false);
-
       // Autofire rate
       myAutoFireRate->setValue(0);
+      updateAutoFireRate();
 
       // Allow all 4 joystick directions
       myAllowAll4->setState(false);
@@ -670,8 +671,10 @@ void InputDialog::setDefaults()
       // Left & right ports
       mySAPort->setState(false);
 
-      // AtariVox serial port
+      // AtariVox speech and serial port
+      myAVoxMode->setSelected("emulated");
       myAVoxPort->setSelectedIndex(0);
+      handleAVoxModeState();
       break;
 
     case 2:  // Mouse
@@ -772,17 +775,15 @@ void InputDialog::eraseEEPROM()
   Controller& lport = instance().console().leftController();
   Controller& rport = instance().console().rightController();
 
-  if(lport.type() == Controller::Type::SaveKey || lport.type() == Controller::Type::AtariVox)
-  {
-    auto& skey = static_cast<SaveKey&>(lport);
-    skey.eraseCurrent();
-  }
+  if(lport.type() == Controller::Type::SaveKey)
+    static_cast<SaveKey&>(lport).eraseCurrent();
+  else if(lport.type() == Controller::Type::AtariVox)
+    static_cast<AtariVox&>(lport).eraseCurrent();
 
-  if(rport.type() == Controller::Type::SaveKey || rport.type() == Controller::Type::AtariVox)
-  {
-    auto& skey = static_cast<SaveKey&>(rport);
-    skey.eraseCurrent();
-  }
+  if(rport.type() == Controller::Type::SaveKey)
+    static_cast<SaveKey&>(rport).eraseCurrent();
+  else if(rport.type() == Controller::Type::AtariVox)
+    static_cast<AtariVox&>(rport).eraseCurrent();
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -842,7 +843,6 @@ void InputDialog::handleCommand(CommandSender* sender, GuiCmd::Code cmd,
       myTrackBallSpeed->setValueLabel(myTrackBallSpeed->getValue() * 10);
       break;
 
-    case Cmd::AutoFireChanged:
     case Cmd::AutoFireRate:
       updateAutoFireRate();
       break;
@@ -863,6 +863,10 @@ void InputDialog::handleCommand(CommandSender* sender, GuiCmd::Code cmd,
         "click 'Cancel'.",
         [this](bool ok) { if(ok) eraseEEPROM(); },
         "Erase EEPROM");
+      break;
+
+    case Cmd::AVoxModeChanged:
+      handleAVoxModeState();
       break;
 
     case Cmd::MouseControlChanged:
@@ -902,12 +906,22 @@ void InputDialog::updateDejitterReaction()
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void InputDialog::updateAutoFireRate()
 {
-  const bool enable = myAutoFire->getState();
   const int rate = myAutoFireRate->getValue();
 
-  myAutoFireRate->setEnabled(enable);
   myAutoFireRate->setValueLabel(rate ? std::to_string(rate) : "Off");
   myAutoFireRate->setValueUnit(rate ? " Hz" : "");
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void InputDialog::handleAVoxModeState()
+{
+  const bool enable = myAVoxMode->getSelectedTag().toString() == "device";
+
+  myAVoxPort->setEnabled(enable);
+
+  // A real device with no port chosen yet starts on the first one detected
+  if(enable && myAVoxPort->getText().empty())
+    myAVoxPort->setSelectedIndex(0);
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

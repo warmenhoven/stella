@@ -72,6 +72,8 @@ SoundSDL::~SoundSDL()
   if(!myIsInitializedFlag)
     return;
 
+  if(mySpeechStream)
+    SDL_DestroyAudioStream(mySpeechStream);
   SDL_DestroyAudioStream(myStream);
   SDL_CloseAudioDevice(myDevice);
   SDL_QuitSubSystem(SDL_INIT_AUDIO);
@@ -95,6 +97,15 @@ bool SoundSDL::openDevice()
     myStream = nullptr;
     // This also unbinds the WAV stream, which is rebound below
     SDL_CloseAudioDevice(myDevice);
+  }
+
+  // Speech is bound to the device being replaced, where it would never drain;
+  // queueSpeech() starts a new stream on the new device
+  if(mySpeechStream)
+  {
+    SDL_DestroyAudioStream(mySpeechStream);
+    mySpeechStream = nullptr;
+    mySpeechRate = 0;
   }
 
   mySpec = { SDL_AUDIO_F32, 2, I32(myAudioSettings.sampleRate()) };
@@ -215,12 +226,75 @@ void SoundSDL::setVolume(uInt32 volume, bool persist)
       ? FLT(volume) / 100.F
       : 0.F;
 
-    SDL_SetAudioStreamGain(myStream, myVolumeFactor);
+    // The TIA has its own level under the master volume, so it can be silenced
+    // while AtariVox speech and KidVid audio, on their own streams, stay audible
+    const uInt32 tiaVolume = myAudioSettings.tiaVolume();
+
+    SDL_SetAudioStreamGain(myStream, myVolumeFactor * FLT(tiaVolume) / 100.F);
     myWavHandler.setVolumeFactor(myVolumeFactor);
+    if(mySpeechStream)
+      SDL_SetAudioStreamGain(mySpeechStream, myVolumeFactor);
 
     if(persist)
       myAudioSettings.setVolume(volume);
   }
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void SoundSDL::queueSpeech(sShortSpan samples, uInt32 sampleRate)
+{
+  if(!myIsInitializedFlag || samples.empty() || sampleRate == 0)
+    return;
+
+  // One stream for the whole session, so successive queues play seamlessly
+  if(mySpeechStream == nullptr || mySpeechRate != sampleRate)
+  {
+    if(mySpeechStream)
+      SDL_DestroyAudioStream(mySpeechStream);
+
+    const SDL_AudioSpec spec = { SDL_AUDIO_S16, 1, I32(sampleRate) };
+    mySpeechStream = SDL_CreateAudioStream(&spec, nullptr);
+    if(mySpeechStream == nullptr)
+      return;
+
+    if(!SDL_BindAudioStream(SDL_GetAudioStreamDevice(myStream), mySpeechStream))
+    {
+      SDL_DestroyAudioStream(mySpeechStream);
+      mySpeechStream = nullptr;
+      return;
+    }
+    mySpeechRate = sampleRate;
+    SDL_SetAudioStreamGain(mySpeechStream, myVolumeFactor);
+  }
+
+  SDL_PutAudioStreamData(mySpeechStream, samples.data(),
+                         I32(samples.size() * sizeof(Int16)));
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void SoundSDL::stopSpeech()
+{
+  if(mySpeechStream)
+    SDL_ClearAudioStream(mySpeechStream);
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void SoundSDL::flushSpeech()
+{
+  // The resampler holds back the last samples until more arrive; let them go
+  if(mySpeechStream)
+    SDL_FlushAudioStream(mySpeechStream);
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+uInt32 SoundSDL::speechQueued() const
+{
+  if(mySpeechStream == nullptr || mySpeechRate == 0)
+    return 0;
+
+  const int bytes = SDL_GetAudioStreamQueued(mySpeechStream);
+
+  return bytes > 0 ? U32(bytes / sizeof(Int16)) * 1000 / mySpeechRate : 0;
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -240,7 +314,7 @@ void SoundSDL::adjustVolume(int direction)
   setVolume(percent);
 
   // Now show an onscreen message
-  myOSystem.frameBuffer().showGaugeMessage("Volume",
+  myOSystem.frameBuffer().showGaugeMessage("Master volume",
     percent ? std::format("{}%", percent) : "Off",
     percent);
 }

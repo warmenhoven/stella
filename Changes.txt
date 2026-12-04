@@ -47,6 +47,19 @@
   * Added full KidVid audio support; simply place KidVidAudio.zip in
     your config directory (see docs).
 
+  * Added AtariVox speech (SpeakJet) emulation, now the default; a real
+    device can still be selected with 'avoxmode' or in Devices & Ports.
+    AtariVox is now also auto-detected.  Thanks to Andrew Davie for the
+    register-based idea.
+
+  * AtariVox and SaveKey now share one EEPROM file (savekey_eeprom.dat).
+    An existing atarivox_eeprom.dat is merged into it automatically,
+    and kept as atarivox_eeprom.dat.old.
+
+  * Added 'audio.tia_volume' commandline argument and UI item, relative
+    to the (now master) volume, so TIA sound can be set independently
+    of AtariVox speech and KidVid audio.
+
   * Paddle / Driving Controller; extra buttons added for both left and
     right paddle.
 
@@ -84,6 +97,10 @@
     every frame, audio sample and RIOT RAM state to a file for use by
     external tools (issue #1185).
 
+  * Merged the autofire on/off and rate settings, which could disagree
+    in the UI; 'autofire' now takes the rate in Hz (0 = off), and
+    'autofirerate' was removed.
+
   * Converted Perl programs in src/tools to Python, and found/fixed
     some bugs in the process.
 
@@ -100,6 +117,10 @@
       in ROM (issue #1061)
     - PAL gray colors; aligned gray colors in the standard PAL palette
     - 3E hotspot mirrors; added missing mirrors to 3E hotspot handling
+    - Fixed AtariVox speech bytes lost after EEPROM access (Omicron,
+      Palomino), and Omicron's first phrase starting late
+    - Fixed a new SaveKey/AtariVox sometimes loading stale EEPROM data
+      when controllers were changed
 
   * Debugger improvements:
     - Fixed bug with 2K ROMs sometimes not being disassembled correctly
@@ -214,6 +235,7 @@
       carts (KidVidAudio.zip goes in saves/stella/)
     - Keyboard/Keypad controller handling added; Star Raiders now playable
     - SaveKey/AtariVox support added (NVRAM files go in saves/stella/nvram)
+    - AtariVox speech emulation added (real devices not supported)
     - Expanded controller list in RetroArch UI with documentation
     - Core options v2 categories with legacy fallback
     - FSNodeLIBRETRO rewritten as a proper FSNode implementation; fixes

@@ -49,15 +49,6 @@ class SaveKey : public Controller
             const FSNode& eepromfile, const onMessageCallback& callback);
     ~SaveKey() override;
 
-  protected:
-    /**
-      Delegating constructor currently used by both this class and classes
-      that inherit from SaveKey (currently, AtariVox)
-    */
-    SaveKey(Jack jack, const Event& event, const System& system,
-            const FSNode& eepromfile,
-            const onMessageCallback& callback, Type type);
-
   public:
     using Controller::read;
 
@@ -110,6 +101,14 @@ class SaveKey : public Controller
 
     /** Returns true if the page is used by the current ROM */
     bool isPageUsed(uInt32 page) const;
+
+    /**
+      Returns the EEPROM file shared by the SaveKey and AtariVox, first
+      merging in the old separate AtariVox file if one exists.
+
+      @param nvramDir  The directory containing the EEPROM file
+    */
+    static FSNode eepromFile(const FSNode& nvramDir);
 
     /**
       Save/load the controller state, including the EEPROM's in-flight I2C
