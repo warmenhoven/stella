@@ -221,9 +221,9 @@ class Controller : public Serializable
     virtual void reset() { }
 
     /**
-      Notification method invoked by the system indicating that the
-      console is about to be destroyed.  It may be necessary to override
-      this method for controllers that need cleanup before exiting.
+      Notification method invoked by the system indicating that this
+      controller is about to be replaced, or the console destroyed.  It may
+      be necessary to override this method for controllers that need cleanup.
     */
     virtual void close() { }
 
@@ -271,6 +271,28 @@ class Controller : public Serializable
       @return The result of the load.  True on success, false on failure.
     */
     bool load(Serializer& in) override;
+
+    /**
+      Saves a controller as a section: its type, the size of its state, then
+      its state, so a load into another controller type can skip it.
+
+      @param out         The serializer device to save to
+      @param controller  The controller to save
+      @return  True on success, false on failure
+    */
+    static bool saveSection(Serializer& out, const Controller& controller);
+
+    /**
+      Loads a section saved by saveSection().  The state is loaded only when
+      the saved type matches the controller's; otherwise it is skipped, and
+      the controller is left as it is.
+
+      @param in          The serializer device to load from
+      @param controller  The controller to load into
+      @param skipped     Set to true when the section was skipped
+      @return  False on corrupt data, otherwise true
+    */
+    static bool loadSection(Serializer& in, Controller& controller, bool& skipped);
 
     /**
       Inject a callback to be notified on analog pin updates.

@@ -160,10 +160,50 @@ void QuadTari::update()
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void QuadTari::reset()
+{
+  myFirstController->reset();
+  mySecondController->reset();
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void QuadTari::close()
 {
   myFirstController->close();
   mySecondController->close();
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+bool QuadTari::save(Serializer& out) const
+{
+  try
+  {
+    return Controller::save(out) &&
+           Controller::saveSection(out, *myFirstController) &&
+           Controller::saveSection(out, *mySecondController);
+  }
+  catch(...)
+  {
+    cerr << "ERROR: QuadTari::save\n";
+    return false;
+  }
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+bool QuadTari::load(Serializer& in)
+{
+  try
+  {
+    bool skipped = false;
+    return Controller::load(in) &&
+           Controller::loadSection(in, *myFirstController, skipped) &&
+           Controller::loadSection(in, *mySecondController, skipped);
+  }
+  catch(...)
+  {
+    cerr << "ERROR: QuadTari::load\n";
+    return false;
+  }
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
