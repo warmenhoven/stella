@@ -1,6 +1,6 @@
 macOS: keep window contents in step with the window during a live resize
 
-Target: SDL release-3.4.14     Apply with: git apply <this file>
+Target: SDL release-3.4.22     Apply with: git apply <this file>
 
 Two things make the contents judder and lag behind the window edge while it is
 dragged, both fixed here:
@@ -18,15 +18,24 @@ dragged, both fixed here:
    Metal view's layer-backed ancestors too, only when the corner changes, and a
    no-op for non-Metal windows.
 
-Addresses https://github.com/libsdl-org/SDL/issues/12081 , unfixed as of 3.4.14.
+Addresses https://github.com/libsdl-org/SDL/issues/12081 . Upstream fixed it on main
+for 3.6 (a31530e, presenting with the CATransaction during live resize), which
+covers part 1 only; it is not in 3.4.22.
 Measured on Stella (github.com/stella-emu/stella): each half was removed in turn
 from the working build and the artifacts returned.
 
+Also carries an unrelated shutdown fix: METAL_DestroyRenderer ended an open
+render pass but never committed its command buffer, which is enqueued as soon as
+the pass starts. Releasing an enqueued, uncommitted buffer trips Metal API
+Validation ("MTLCommandBuffer is in an invalid status when being destroyed") and
+aborts on exit when a pass is open at teardown. Now committed and waited on, as
+upstream main does (5cf16e4); not in 3.4.22.
+
 diff --git a/src/render/metal/SDL_render_metal.m b/src/render/metal/SDL_render_metal.m
-index 989809c..aa31df3 100644
+index 71f33c3..78db7fc 100644
 --- a/src/render/metal/SDL_render_metal.m
 +++ b/src/render/metal/SDL_render_metal.m
-@@ -2013,6 +2013,19 @@ static bool METAL_RenderPresent(SDL_Renderer *renderer)
+@@ -2012,6 +2012,19 @@ static bool METAL_RenderPresent(SDL_Renderer *renderer)
      @autoreleasepool {
          SDL3METAL_RenderData *data = (__bridge SDL3METAL_RenderData *)renderer->internal;
          bool ready = true;
@@ -46,7 +55,7 @@ index 989809c..aa31df3 100644
  
          // If we don't have a command buffer, we can't present, so activate to get one.
          if (data.mtlcmdencoder == nil) {
-@@ -2032,11 +2045,20 @@ static bool METAL_RenderPresent(SDL_Renderer *renderer)
+@@ -2031,11 +2044,20 @@ static bool METAL_RenderPresent(SDL_Renderer *renderer)
          //  But we'll still try to commit the command buffer in case it was already enqueued.
          if (ready) {
              SDL_assert(data.mtlbackbuffer != nil);
@@ -68,14 +77,26 @@ index 989809c..aa31df3 100644
          data.mtlcmdencoder = nil;
          data.mtlcmdbuffer = nil;
          data.mtlbackbuffer = nil;
+@@ -2065,6 +2087,11 @@ static void METAL_DestroyRenderer(SDL_Renderer *renderer)
+                 [data.mtlcmdencoder endEncoding];
+             }
+ 
++            if (data.mtlcmdbuffer != nil) {
++                [data.mtlcmdbuffer commit];
++                [data.mtlcmdbuffer waitUntilCompleted];
++            }
++
+             DestroyAllPipelines(data.allpipelines, data.pipelinescount);
+ 
+             /* Release the metal view instead of destroying it,
 diff --git a/src/video/cocoa/SDL_cocoawindow.h b/src/video/cocoa/SDL_cocoawindow.h
-index b2695be..42f76cf 100644
+index 7da1c77..8bfe13b 100644
 --- a/src/video/cocoa/SDL_cocoawindow.h
 +++ b/src/video/cocoa/SDL_cocoawindow.h
-@@ -60,6 +60,10 @@ typedef enum
-     float pendingWindowWarpX, pendingWindowWarpY;
+@@ -61,6 +61,10 @@ typedef enum
      BOOL isDragAreaRunning;
      NSTimer *liveResizeTimer;
+     NSTimer *moveTimer;
 +    NSRect liveResizeLastFrame;
 +    BOOL liveResizeHasAnchor;
 +    BOOL liveResizeAnchorLeft;
@@ -84,7 +105,7 @@ index b2695be..42f76cf 100644
  
  - (BOOL)isTouchFromTrackpad:(NSEvent *)theEvent;
 diff --git a/src/video/cocoa/SDL_cocoawindow.m b/src/video/cocoa/SDL_cocoawindow.m
-index 68c6ac5..fbe654d 100644
+index 0fee2fb..2bccd1c 100644
 --- a/src/video/cocoa/SDL_cocoawindow.m
 +++ b/src/video/cocoa/SDL_cocoawindow.m
 @@ -805,6 +805,26 @@ static NSCursor *Cocoa_GetDesiredCursor(void)
@@ -114,7 +135,7 @@ index 68c6ac5..fbe654d 100644
  @implementation SDL3Cocoa_WindowListener
  
  - (void)listen:(SDL_CocoaWindowData *)data
-@@ -1140,6 +1160,9 @@ static NSCursor *Cocoa_GetDesiredCursor(void)
+@@ -1156,6 +1176,9 @@ static NSCursor *Cocoa_GetDesiredCursor(void)
  
  - (void)windowWillStartLiveResize:(NSNotification *)aNotification
  {
@@ -124,7 +145,7 @@ index 68c6ac5..fbe654d 100644
      // We'll try to maintain 60 FPS during live resizing
      const NSTimeInterval interval = 1.0 / 60.0;
      liveResizeTimer = [NSTimer scheduledTimerWithTimeInterval:interval
-@@ -1275,6 +1298,29 @@ static NSCursor *Cocoa_GetDesiredCursor(void)
+@@ -1291,6 +1314,29 @@ static NSCursor *Cocoa_GetDesiredCursor(void)
          }
      }
  

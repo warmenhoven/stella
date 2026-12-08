@@ -30,7 +30,9 @@
 #include "FBSurfaceSDL.hxx"
 #include "FBBackendSDL.hxx"
 
-#ifndef BSPF_MACOS
+#ifdef BSPF_MACOS
+  #include "MacOSUtils.hxx"
+#else
   #include "stella_icon.hxx"
 #endif
 
@@ -352,6 +354,16 @@ bool FBBackendSDL::setVideoMode(const VideoModeHandler::Mode& mode,
     setWindowIcon();
   }
 
+#ifdef BSPF_MACOS
+  // SDL lets macOS take a resizable window fullscreen behind our back (green
+  // button, Ctrl-Cmd-F), leaving our fullscreen state wrong; only allow ours.
+  // SDL resets this on create and SDL_SetWindowResizable(), both just above.
+  if(!mode.fullscreen)
+    MacOSUtils::disableNativeFullscreen(SDL_GetPointerProperty(
+        SDL_GetWindowProperties(myWindow),
+        SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr));
+#endif
+
 #ifdef ADAPTABLE_REFRESH_SUPPORT
   if(adaptRefresh)
   {
@@ -574,6 +586,29 @@ void FBBackendSDL::resizeWindow(const Common::Size& size)
 void FBBackendSDL::refreshDimensions()
 {
   determineDimensions();
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+bool FBBackendSDL::refreshPixelDensity()
+{
+  ASSERT_MAIN_THREAD;
+
+  if(myWindow == nullptr)
+    return false;
+
+  int windowW = 0, windowH = 0, pixelW = 0, pixelH = 0;
+  SDL_GetWindowSize(myWindow, &windowW, &windowH);
+  SDL_GetWindowSizeInPixels(myWindow, &pixelW, &pixelH);
+
+  // A resize changes the pixel size too, but the resize path refreshes for
+  // it (deferred while a live resize re-flows); only a pixel size change at
+  // the same window size is a density change
+  if(windowW != myWindowW || windowH != myWindowH ||
+     (pixelW == myRenderW && pixelH == myRenderH))
+    return false;
+
+  determineDimensions();
+  return true;
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
