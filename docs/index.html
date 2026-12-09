@@ -531,7 +531,12 @@
   <p>Once you have the multi-load ROM image file, survivl.bin in this case, you
   can play the game using it.</p>
 
-  <p>Real cassettes in the form of MP3 or WAV files are also directly supported.</p>
+  <p>Real cassettes in the form of MP3 or WAV files are also directly supported.
+  These need the real Supercharger BIOS: place SCBIOS.zip, containing
+  SUPERCHARGER_BIOS_NTSC.BIN and SUPERCHARGER_BIOS_PAL.BIN, beside the tape
+  files or in the base directory.  The BIOS matching the display format is
+  used; that format comes from the game properties or the filename, and is
+  NTSC otherwise.</p>
 
   <p>
   <h3><b><u>Supported File formats</u></b></h3>
@@ -5354,9 +5359,9 @@ Ms Pac-Man (Stella extended codes):
         <tr><td>MindLink &#185</td><td>MindLink controller.</td></tr>
         <tr><td>KidVid</td><td>Kid Vid Voice Module.</br>
           Audio files can be downloaded e.g. from <a href="https://www.atariage.com/2600/archives/KidVidAudio/">AtariAge</a>.
-          Put the downloaded KidVidAudio.zip (or the .WAV files unzipped from it)
-          into Stella's base directory (see properties or palette files below for
-          details).</br>
+          Put the downloaded KidVidAudio.zip into Stella's base directory (see
+          properties or palette files below for details).  The ZIP file must be
+          used; individual .WAV files are not searched for.</br>
           Note: Stella supports playing the games without audio files too.
         </td></tr>
         <tr><td>QuadTari</td><td><a href="#Quadtari">QuadTari</a> controller, limited support (see below).</td></tr>
