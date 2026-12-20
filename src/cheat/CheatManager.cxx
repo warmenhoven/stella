@@ -184,6 +184,9 @@ void CheatManager::enable(string_view code, bool enable)
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void CheatManager::loadCheatDatabase()
 {
+  if(!myOSystem.cheatFile().isFile())
+    return;
+
   std::stringstream in;
   try         { myOSystem.cheatFile().read(in); }
   catch(...)  { return; }
@@ -242,7 +245,7 @@ void CheatManager::saveCheats(string_view md5sum)
   for(const auto& c : myCheatList)
   {
     if(!serialized.empty()) serialized += ',';
-    serialized += std::format("{}:{}:{}", c->name(), c->code(), c->enabled());
+    serialized += std::format("{}:{}:{:d}", c->name(), c->code(), c->enabled());
   }
 
   const bool changed = serialized != myCurrentCheat;
