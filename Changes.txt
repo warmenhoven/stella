@@ -120,6 +120,9 @@
     - Dialogs use a smaller font when the TIA window is too small for
       the selected one (setting is unchanged), and 'Dialog too large'
       suggests a fix (issue #1200)
+    - Removed the 'Debugger' tab from Developer settings; the debugger
+      font is now in User Interface settings, and 'Trap on ghost reads'
+      is in the 'Emulation' tab
 
   * Added 'sscrop' commandline argument and associated UI item that
     crops saved PNG snapshots, removing black borders (issue #1106).
@@ -165,6 +168,8 @@
     - '-listrominfo' output in the wrong order
     - Potential memory corruption in DPC+ and CDF (issue #127)
     - Autodetection writing to SaveKey/AtariVox EEPROM (issue #1191)
+    - ROM cheats restoring wrong data when disabled, switching banks or
+      changing cart RAM, and crashing on 0840, MDM and CompuMate carts
     - TV jitter and player sprite state not surviving a state load
 
   * Fixed analog sticks being impossible to map in Input settings when
@@ -238,6 +243,10 @@
       RAM, self-modified code marked with '~', and code search seeded by
       access counts; currently doesn't support all bankswitch schemes, and
       needs further testing (issue #604)
+    - Added syntax colouring to the disassembly, with separate colours for
+      labels, instructions, operands and data types; several themes are
+      included, and each colour can be customized.  Off by default; select
+      'Disassembly colors' in the right-click menu (issue #924)
     - dbg.logexec; new option to log debugger script execution output
       to a file, also adds dbg.script command-line parameter (issue #1121)
     - CPU register address tracking improved; better display of addresses
@@ -307,6 +316,12 @@
     - Fixed crash using the mouse wheel in the TIA zoom window (issue #1141)
     - Fixed false 'write to read port' breaks on E7 carts (issue #1105)
     - Out-of-band peek/poke no longer increase access counters (issue #1178)
+    - Inspecting memory in the debugger, including from conditional
+      breakpoints and traps, no longer disturbs the emulation (clearing
+      timer flags, switching banks, advancing a MovieCart, etc.)
+      (issue #299)
+    - 'rom' command can now patch code in RIOT RAM for more cart types
+      (issue #874)
     - Fixed 'saveRom' for 4K CommaVid ROMs writing the ROM twice and losing
       the saved RAM
     - Fixed breakpoints in bank 255
