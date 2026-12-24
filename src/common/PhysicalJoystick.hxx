@@ -61,6 +61,7 @@ class PhysicalJoystick
                                                string_view name);
 
     void eraseMap(EventMode mode);
+    void eraseAllMaps();
     void eraseEvent(Event::Type event, EventMode mode);
     string about() const;
 
@@ -81,13 +82,29 @@ class PhysicalJoystick
       LEFT_2600DAPTOR, RIGHT_2600DAPTOR
     };
 
+    static bool isAdaptorName(string_view name) {
+      return BSPF::containsIgnoreCase(name, "Stelladaptor") ||
+             BSPF::containsIgnoreCase(name, "2600-daptor");
+    }
+    bool isAdaptor() const { return type != Type::REGULAR; }
+    bool isLeftAdaptor() const {
+      return type == Type::LEFT_STELLADAPTOR || type == Type::LEFT_2600DAPTOR;
+    }
+    // Set the port an adaptor emulates, and add it to the name
+    void setAdaptorPort(bool left);
+
     Type type{Type::REGULAR};
     int ID{-1};
+    // Selects the default port; IDs needn't start at 0 and can have gaps
+    int slot{0};
     string name{"None"};
     Port port{Port::AUTO};
     int numAxes{0}, numButtons{0}, numHats{0};
     IntArray axisLastValue;
     int buttonLast{JOY_CTRL_NONE};
+    // Axis direction currently held in the UI
+    int uiAxis{JOY_CTRL_NONE};
+    JoyDir uiAxisDir{JoyDir::NONE};
 
     // Hashmaps of controller events
     JoyMap joyMap;

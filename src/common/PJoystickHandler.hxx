@@ -53,10 +53,12 @@ class PhysicalJoystickHandler
     {
       string                 name;
       int                    ID;
+      int                    slot;
       PhysicalJoystick::Port port;
 
-      explicit MinStickInfo(string_view _name, int _id, PhysicalJoystick::Port _port)
-        : name{_name}, ID{_id}, port{_port} {}
+      explicit MinStickInfo(string_view _name, int _id, int _slot,
+                            PhysicalJoystick::Port _port)
+        : name{_name}, ID{_id}, slot{_slot}, port{_port} {}
     };
     using MinStickInfoList = std::vector<MinStickInfo>;
 
@@ -89,8 +91,10 @@ class PhysicalJoystickHandler
     bool remove(int id);
     bool remove(string_view name);
     void setPort(string_view name, PhysicalJoystick::Port port);
-    bool mapStelladaptors(string_view saport, int ID = -1);
+    void mapStelladaptors(string_view saport);
     bool hasStelladaptors() const;
+    /** Stelladaptor/2600-daptor devices always use the default mappings. */
+    bool isRemappable(int stick) const;
     void setDefaultMapping(Event::Type event, EventMode mode);
 
     /** define mappings for current controllers */
@@ -167,6 +171,9 @@ class PhysicalJoystickHandler
     // Add stick to stick database
     void addToDatabase(const PhysicalJoystickPtr& stick);
 
+    // Is a Stelladaptor/2600-daptor assigned to the given port?
+    bool hasAdaptor(bool left) const;
+
     // Set default mapping for given joystick when no mappings already exist
     void setStickDefaultMapping(int stick, Event::Type event, EventMode mode,
                                 bool updateDefaults = false);
@@ -182,6 +189,11 @@ class PhysicalJoystickHandler
     // Handle regular axis events (besides special Stelladaptor handling)
     void handleRegularAxisEvent(const PhysicalJoystickPtr& j,
                                 int stick, int axis, int value);
+  #ifdef GUI_SUPPORT
+    // Track the axis direction held in the UI, and tell the UI about changes
+    void updateUIAxis(const PhysicalJoystickPtr& j,
+                      int stick, int axis, int value, bool notify);
+  #endif
 
     // Structures used for action menu items
     struct EventMapping {
