@@ -134,7 +134,7 @@ class Cartridge : public Device
 
       @return  The startup bank
     */
-    uInt16 startBank() const { return myStartBank; }
+    virtual uInt16 startBank() const { return myStartBank; }
 
     /**
       Set the function to use when we want to query the 'Cartridge.StartBank'
@@ -258,6 +258,16 @@ class Cartridge : public Device
       @return  The origin of the bank
     */
     virtual uInt16 bankOrigin(uInt16 bank, uInt16 PC = 0) const;
+
+    /**
+      Query the access flags recorded for a ROM bank, which doesn't have to
+      be mapped.
+
+      @param bank    The bank to query
+      @param offset  The offset within the bank
+      @return  The access flags, or NONE if there is no such address
+    */
+    Device::AccessType getBankAccessFlags(uInt16 bank, uInt16 offset) const;
 
     /**
       Get back the code read (program counter) access counters for a specific ROM scope
