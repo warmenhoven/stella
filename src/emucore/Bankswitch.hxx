@@ -40,8 +40,8 @@ class Bankswitch
     // Those starting with a number need an underscore (bugprone-reserved-identifier)
     enum class Type: uInt8 {
       AUTO,   _03E0,  _0840,   _0FA0,  _2IN1, _4IN1, _8IN1, _16IN1,
-      _32IN1, _64IN1, _128IN1, _2K,    _3E,   _3EX,  _3EP,  _3F,
-      _4A50,  _4K,    _4KSC,   AR,     BF,    BFSC,  BUS,   CDF,
+      _32IN1, _64IN1, _128IN1, _2K,    _3E,   _3EX,  _3EP,  _3PO,
+      _3F,    _4A50,  _4K,     _4KSC,  AR,    BF,    BFSC,  BUS,   CDF,
       CM,     CTY,    CV,      DEVC,   DF,    DFSC,  DPC,   DPCP,
       E0,     E7,     EF,      EFF,    EFSC,  ELF,   F0,    F4,
       F4SC,   F6,     F6SC,    F8,     F8SC,  FA,    FA2,   FC,
@@ -86,6 +86,7 @@ class Bankswitch
       {    8_KB, 512_KB },    // _3E
       {    8_KB, 512_KB },    // _3EX
       {    8_KB,  64_KB },    // _3EP
+      {    8_KB,  16_MB },    // _3PO
       {    8_KB, 512_KB },    // _3F
       {   64_KB,  64_KB },    // _4A50
       {    4_KB,   4_KB },    // _4K
@@ -126,10 +127,10 @@ class Bankswitch
       {   16_KB,  16_KB },    // JANE
       {    8_KB,
         Bankswitch::any_KB }, // MDM
-      { 1024_KB,
+      {    1_MB,
         Bankswitch::any_KB }, // MVC
       {  128_KB, 256_KB },    // SB
-      {  512_KB,1024_KB },    // TVBOY
+      {  512_KB,   1_MB },    // TVBOY
       {    8_KB,   8_KB },    // UA
       {    8_KB,   8_KB },    // UASW
       {    8_KB,   8_KB },    // WD
@@ -164,6 +165,7 @@ class Bankswitch
       { "3E"      , "3E (Tigervision, 32K RAM)"   },
       { "3EX"     , "3EX (Tigervision, 256K RAM)" },
       { "3E+"     , "3E+ (TJ modified 3E)"        },
+      { "3PO"     , "3PO (3E+, 16M ROM, 8M RAM)"     },
       { "3F"      , "3F (512K Tigervision)"       },
       { "4A50"    , "4A50 (64K 4A50 + RAM)"       },
       { "4K"      , "4K (4K Atari)"               },
@@ -339,6 +341,7 @@ class Bankswitch
       { "3EP"   , Bankswitch::Type::_3EP    },
       { "3EX"   , Bankswitch::Type::_3EX    },
       { "3F"    , Bankswitch::Type::_3F     },
+      { "3PO"   , Bankswitch::Type::_3PO    },
       { "4A5"   , Bankswitch::Type::_4A50   },
       { "4A50"  , Bankswitch::Type::_4A50   },
       { "4K"    , Bankswitch::Type::_4K     },
@@ -429,6 +432,7 @@ class Bankswitch
       { "3E+"     , Bankswitch::Type::_3EP    },
       { "3EX"     , Bankswitch::Type::_3EX    },
       { "3F"      , Bankswitch::Type::_3F     },
+      { "3PO"     , Bankswitch::Type::_3PO    },
       { "4A50"    , Bankswitch::Type::_4A50   },
       { "4IN1"    , Bankswitch::Type::_4IN1   },
       { "4K"      , Bankswitch::Type::_4K     },

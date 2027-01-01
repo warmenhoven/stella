@@ -122,7 +122,8 @@ void RomInfoWidget::parseProperties(const FSNode& node, bool full)
     {
       if(node.exists() && !node.isDirectory())
       {
-        string md5;
+        // Use the known MD5, since calculating it again is slow for large ROMs
+        string md5{myProperties.get(PropType::Cart_MD5)};
         image = instance().openROM(node, md5);
         if(!image.empty())
         {
@@ -158,6 +159,8 @@ void RomInfoWidget::parseProperties(const FSNode& node, bool full)
         const size_t size = image.size();
         sizeSuffix = size < 1_KB
           ? std::format(" - {}B", size)
+          : size % 1_MB == 0
+          ? std::format(" - {}M", size / 1_MB)
           : std::format(" - {}K", std::lround(size / FLT(1_KB)));
       }
       myRomInfo.push_back(std::format("Type: {}{}{}",

@@ -34,6 +34,10 @@
     type with 24 KB of flat RAM across six non-contiguous 4 KB windows
     (issue #1149).
 
+  * Added support for '3PO' bankswitching (Newbroo Games), as well as
+    auto-detection of this format.  This extends 3E+ with outer bank
+    registers, for up to 16 MB of ROM and 8 MB of RAM (issue #1201).
+
   * Extended TVBOY bankswitching to support the '208 in 1' multicart,
     as well as auto-detection of this format (issue #568).
 
@@ -437,6 +441,8 @@
     - TIA and audio processing: about 10% less CPU
     - ARM emulation: about 40% less CPU, which speeds up emulation of
       ARM games by up to ~15% (issue #945)
+    - Bankswitch and controller autodetection: more than 10 times faster,
+      most noticeable when loading or selecting large ROMs
     - LinkedObjectPool switched from std::list to std::vector (cache-friendly)
     - PNGLibrary; zero-copy loading implemented
     - JPGLibrary; files now loaded once (previously loaded twice: once for

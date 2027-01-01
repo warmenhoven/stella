@@ -24,6 +24,7 @@
 #include "Cart3E.hxx"
 #include "Cart3EX.hxx"
 #include "Cart3EPlus.hxx"
+#include "Cart3PO.hxx"
 #include "Cart3F.hxx"
 #include "Cart4A50.hxx"
 #include "Cart4K.hxx"
@@ -102,6 +103,7 @@ namespace  // anonymous namespace, to keep these functions private
       case _3E:   return std::make_unique<Cartridge3E>(image, md5, settings);
       case _3EX:  return std::make_unique<Cartridge3EX>(image, md5, settings);
       case _3EP:  return std::make_unique<Cartridge3EPlus>(image, md5, settings);
+      case _3PO:  return std::make_unique<Cartridge3PO>(image, md5, settings);
       case _3F:   return std::make_unique<Cartridge3F>(image, md5, settings);
       case _4A50: return std::make_unique<Cartridge4A50>(image, md5, settings);
       case _4K:   return std::make_unique<Cartridge4K>(image, md5, settings);
@@ -535,6 +537,10 @@ unique_ptr<Cartridge> CartCreator::create(const FSNode& file, ByteSpan image,
     autodetected = true;
   }
 
+  // Only 3PO supports ROMs up to Cartridge::maxSize()
+  if(image.size() > 1_MB && type != Bankswitch::Type::_3PO)
+    throw std::runtime_error("ROM file too large");
+
   // Check for multicart first; if found, get the correct part of the image
   bool validMultiSize = true;
   uInt32 numMultiRoms = 0;
@@ -599,8 +605,11 @@ unique_ptr<Cartridge> CartCreator::create(const FSNode& file, ByteSpan image,
   const string_view typeName = Bankswitch::typeToName(type);
   const string_view detectedTypeName = Bankswitch::typeToName(detectedType);
 
+  // Only use 'M' for exact sizes, since e.g. 1536K would become 1M
   const string sizeStr = (size < 1_KB)
       ? std::format("{}B", size)
+      : (size % 1_MB == 0)
+      ? std::format("{}M", size / 1_MB)
       : std::format("{}K", size / 1_KB);
 
   const bool showDetectedType = numMultiRoms &&
