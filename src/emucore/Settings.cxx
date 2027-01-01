@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -351,9 +351,9 @@ Settings::Settings()
   setPermanent("dev.arm.mips", CartridgeELF::MIPS_DEF);
 #ifdef DEBUGGER_SUPPORT
   setPermanent("dev.thumb.inccycles", "true");
-  setPermanent("dev.thumb.cyclefactor", "1.05");
+  setPermanent("dev.thumb.cyclefactor", "1.0");
   setPermanent("dev.thumb.chiptype", "0"); // = LPC2103
-  setPermanent("dev.thumb.mammode", "2");
+  setPermanent("dev.thumb.mammode", "-1"); // = auto-detect
 #endif
 
   setTemporary("elf.dump", false);
@@ -423,6 +423,12 @@ void Settings::migrate()
     // 'adeadzone' was renamed to 'paddledeadzone'
     if(const string deadZone = getString("adeadzone"); !deadZone.empty())
       setValue("paddledeadzone", deadZone);
+
+  #ifdef DEBUGGER_SUPPORT
+    // ARM cycle counting matches hardware now; old corrections would distort it
+    setValue("dev.thumb.cyclefactor", "1.0");
+    setValue("dev.thumb.mammode", "-1");
+  #endif
   }
 
   setValue(SETTINGS_VERSION_KEY, SETTINGS_VERSION);

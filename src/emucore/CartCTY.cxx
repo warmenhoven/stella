@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -23,18 +23,16 @@
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 CartridgeCTY::CartridgeCTY(ByteSpan image, string_view md5,
                            const Settings& settings)
-  : Cartridge(settings, md5)
+  : Cartridge(settings, md5),
+    // Only contains zeros for old 32K ROMs
+    myTuneData{ByteSpan{myImage}.subspan(32_KB)},
+    // Start with the first tune
+    myFrequencyImage{myTuneData}
 {
   // Copy the ROM image into my buffer
   const size_t size = image.size();
   std::copy_n(image.data(), std::min(myImage.size(), size), myImage.data());
   createRomAccessArrays(32_KB);
-
-  // Subspan for the tune data, which is empty for old 32K ROMs
-  myTuneData = ByteSpan{myImage}.subspan(32_KB);
-
-  // Subspan pointing to the first tune
-  myFrequencyImage = myTuneData;
 
   // Store image scopes to be accessible by getImage()
   myImageScopes[ImageScope::FULL] =

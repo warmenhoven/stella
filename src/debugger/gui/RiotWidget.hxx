@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -59,11 +59,6 @@ class RiotWidget : public Widget, public CommandSender
     static ControllerWidget* addControlWidget(
         GuiObject* boss, const GUI::Font& font, Controller& controller);
 
-    // Point a port's widget at its current controller, disabling it while
-    // that controller is not the type the widget was built for
-    static void refreshControlWidget(ControllerWidget* widget,
-        Controller& controller, Controller::Type builtType);
-
     void handleConsole();
 
   private:
@@ -93,8 +88,6 @@ class RiotWidget : public Widget, public CommandSender
     DataGridWidget* myTimDivider{nullptr};
 
     ControllerWidget *myLeftControl{nullptr}, *myRightControl{nullptr};
-    // The controller types the two port widgets were built for
-    Controller::Type myLeftType{}, myRightType{};
     LabelWidget *myP0DiffLbl{nullptr}, *myP1DiffLbl{nullptr};
     PopUpWidget *myP0Diff{nullptr}, *myP1Diff{nullptr};
     LabelWidget *myTVTypeLbl{nullptr};

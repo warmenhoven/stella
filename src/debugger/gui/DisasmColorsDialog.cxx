@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -170,7 +170,7 @@ CartDebug::DisasmColorMap DisasmColorsDialog::colorMap(const Settings& settings)
   for(int role = 1; role <= NUM_ROLES && std::getline(ss, token, ','); ++role)
   {
     const int idx = BSPF::stoi(token, -1);
-    if(idx == CartDebug::DISASM_COLOR_TEXT ||
+    if(std::cmp_equal(idx, CartDebug::DISASM_COLOR_TEXT) ||
        (idx >= 0 && std::cmp_less(idx, kNumColors - kUINColors)))
       map[role] = U8(idx);
   }
@@ -201,13 +201,13 @@ void DisasmColorsDialog::updateSwatch(int role)
 void DisasmColorsDialog::updateTheme()
 {
   // Entry 0 is unused, and not part of the comparison
-  const auto it = std::ranges::find_if(CartDebug::ourDisasmThemes,
-    [this](const auto& theme) {
-      return std::ranges::equal(theme.map | std::views::drop(1),
-                                myColorMap | std::views::drop(1));
-    });
+  const auto isSelected = [this](const auto& theme) {
+    return std::ranges::equal(theme.map | std::views::drop(1),
+                              myColorMap | std::views::drop(1));
+  };
+  const auto& themes = CartDebug::ourDisasmThemes;
   myTheme->setSelectedIndex(
-    I32(std::distance(CartDebug::ourDisasmThemes.begin(), it)));
+    I32(std::distance(themes.begin(), std::ranges::find_if(themes, isSelected))));
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

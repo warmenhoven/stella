@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -52,7 +52,7 @@ SnapshotDialog::SnapshotDialog(OSystem& osystem, DialogContainer& parent,
   wid.push_back(mySnapInterval);
 
   // Header for the boolean save options
-  myWhenLbl = new LabelWidget(this, font, "When saving snapshots:", TextAlign::Left);
+  myWhenLbl = new LabelWidget(this, font, "When saving snapshots", TextAlign::Left);
 
   // Snapshot single or multiple saves
   mySnapName = new CheckboxWidget(this, font, "Use actual ROM name");

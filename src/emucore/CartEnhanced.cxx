@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -450,7 +450,7 @@ Cartridge::AddressWindows CartridgeEnhanced::addressWindows() const
   };
 
   // ROMs < 4K are mirrored, so there can be more slots than segments
-  for(uInt16 addr = ROM_OFFSET; addr < ROM_OFFSET + 4_KB; addr += myBankSize)
+  for(uInt16 addr = ROM_OFFSET; addr < U16(ROM_OFFSET + 4_KB); addr += myBankSize)
   {
     const uInt32 bankOffset = romAddressSegmentOffset(addr);
 

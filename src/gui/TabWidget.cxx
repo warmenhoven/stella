@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -284,6 +284,17 @@ void TabWidget::setPaneWidget(int tabID, TabPaneWidget* pane)
   setParentWidget(tabID, pane);
   // A pane owns the tab's controls, so it can also be laid out while hidden
   _tabs[tabID].isPane = true;
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void TabWidget::clearTab(int tabID)
+{
+  assert(0 <= tabID && std::cmp_less(tabID, _tabs.size()));
+
+  Tab& tab = _tabs[tabID];
+  tab.parentWidget = nullptr;
+  tab.isPane = false;
+  (tabID == _activeTab ? _children : tab.children).clear();
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

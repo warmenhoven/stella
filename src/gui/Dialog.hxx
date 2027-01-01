@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -127,6 +127,9 @@ class Dialog : public GuiObject
     int addToFocusList(const WidgetArray& list) override;
     int addToFocusList(const WidgetArray& list, const TabWidget* w, int tabId);
     void addBGroupToFocusList(const WidgetArray& list) { _buttonGroup = list; }
+    // Drops every reference to the widgets of one tab, which are about to be
+    // deleted (see TabWidget::clearTab)
+    void clearFocusList(const TabWidget* w, int tabId);
     /** Registers a top-level tab widget so its per-tab focus lists are tracked */
     void addTabWidget(TabWidget* w);
     // Remember which button plays which standard role, for layoutButtonGroup()

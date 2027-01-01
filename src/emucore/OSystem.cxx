@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -652,6 +652,8 @@ string OSystem::createConsole(const FSNode& rom, string_view md5sum, bool newrom
       myEventHandler->reset(EventHandlerState::LAUNCHER);
       return "ERROR: Couldn't create framebuffer for console";
     }
+    // A new ROM always starts with sound, even when coming from the debugger
+    mySound->mute(false);
     myConsole->initializeAudio();
 
     if(myRawStream)

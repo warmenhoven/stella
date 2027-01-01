@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -161,8 +161,8 @@ void CartridgeWD::bankConfiguration(uInt16 configuration)
 {
   myConfiguration = configuration % ourBankOrg.size();
 
-  for(uInt16 s = 0; s < ourBankOrg[myConfiguration].size(); ++s)
-    CartridgeEnhanced::bank(ourBankOrg[myConfiguration][s], s);
+  for(uInt16 s = 0; const uInt16 bank: ourBankOrg[myConfiguration])
+    CartridgeEnhanced::bank(bank, s++);
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

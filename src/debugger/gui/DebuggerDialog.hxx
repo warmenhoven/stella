@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -97,6 +97,12 @@ class DebuggerDialog : public Dialog
     bool handleGlobalKeyDown(StellaKey key, StellaMod mod, bool repeated);
     bool handleGlobalKeyUp(StellaKey key, StellaMod mod);
 
+    /**
+      Recreates the I/O tab, whose widgets belong to the console's current
+      controllers.
+    */
+    void rebuildRiotTab();
+
   protected:
     void layout() override;
 
@@ -120,6 +126,7 @@ class DebuggerDialog : public Dialog
 
     void addTiaArea();
     void addTabArea();
+    void addRiotWidget();
     void addStatusArea();
     void addRomArea();
 
@@ -163,6 +170,7 @@ class DebuggerDialog : public Dialog
     PromptWidget*    myPrompt{nullptr};
     TiaWidget*       myTiaTab{nullptr};
     RiotWidget*      myRiotTab{nullptr};
+    int              myRiotTabID{0};
     AudioWidget*     myAudioTab{nullptr};
     TiaInfoWidget*   myTiaInfo{nullptr};
     TiaOutputWidget* myTiaOutput{nullptr};

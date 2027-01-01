@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -40,7 +40,7 @@ void FlashWidget::init(GuiObject* boss, const GUI::Font& font,
   // page ranges are filled in by loadConfig(), so they take no text here
   // NOLINTBEGIN(cppcoreguidelines-prefer-member-initializer)
   myPagesLbl = new LabelWidget(boss, font,
-                               embedded ? "Pages:" : "Pages/Ranges used:");
+                               embedded ? "Pages" : "Pages/Ranges used");
   for(uInt32 page = 0; page < MAX_PAGES; ++page)
     myPage[page] = new LabelWidget(boss, font, page ? "" : "none");
   myEEPROMEraseCurrent = new ButtonWidget(boss, font,
@@ -64,7 +64,7 @@ void FlashWidget::layoutContent(GUI::BoxLayout& col)
 
   const int VGAP = _font.getFontHeight() / 4;
 
-  // The "Pages/Ranges used:" caption, then the used-page ranges (filled in by
+  // The "Pages/Ranges used" caption, then the used-page ranges (filled in by
   // loadConfig) indented under it, then the erase button
   col.addAuto(anchoredItem(myPagesLbl));
   for(auto* page: myPage)

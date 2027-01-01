@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -115,7 +115,7 @@ EmulationDialog::EmulationDialog(OSystem& osystem, DialogContainer& parent,
   wid.push_back(myConfirmExitWidget);
 
   // Save on exit
-  mySaveOnExitLbl = new LabelWidget(this, font, "When entering/exiting emulation:");
+  mySaveOnExitLbl = new LabelWidget(this, font, "When entering/exiting emulation");
   mySaveOnExitButtons[0] =
     new RadioButtonWidget(this, font, "Do nothing", mySaveOnExitGroup.get());
   wid.push_back(mySaveOnExitButtons[0]);

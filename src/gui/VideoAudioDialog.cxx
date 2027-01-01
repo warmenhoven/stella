@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -476,7 +476,7 @@ void VideoAudioDialog::addTVEffectsTab()
   CREATE_CUSTOM_SLIDER(PhosLevel, "Blend", Cmd::PhosphorBlendChanged)
 
   // Scanline intensity and interpolation
-  myTVScanLbl = new LabelWidget(pane, _font, "Scanlines:");
+  myTVScanLbl = new LabelWidget(pane, _font, "Scanlines");
 
   CREATE_CUSTOM_SLIDER(ScanIntense, "Intensity", Cmd::ScanlinesChanged)
   myTVScanIntense->setToolTip(Event::ScanlinesDecrease, Event::ScanlinesIncrease);

@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -1277,7 +1277,7 @@ Device::AccessType CartDebug::getBankAccessFlags(int bank, uInt16 offset) const
   // Ask the system when the bank is mapped, since that always works
   const uInt16 segments = cart.segmentCount();
   for(uInt16 s = 0; s < segments; ++s)
-    if(const auto start = U16(0xF000 + s * (4_KB / segments)); cart.getBank(start) == bank)
+    if(const auto start = U16(0xF000 + s * (4_KB / segments)); std::cmp_equal(cart.getBank(start), bank))
       return mySystem.getAccessFlags(U16(start + offset));
 
   return cart.getBankAccessFlags(bank, offset);

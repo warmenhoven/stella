@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -318,7 +318,7 @@ uInt16 Cartridge::bankMirror(uInt16 bank, uInt16 PC) const
   for(int idx = 0; idx < origins; ++idx)
     if(count[idx] > count[maxIdx])
       maxIdx = idx;
-  return U16(maxIdx << 13U);
+  return U16(U32(maxIdx) << 13U);
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

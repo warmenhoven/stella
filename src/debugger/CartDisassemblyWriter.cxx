@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -64,7 +64,7 @@ void CartDisassemblyWriter::loadFile()
   const Cartridge& cart = myCartDebug.myConsole.cartridge();
   const ByteSpan image = cart.getImage(),
                  program = cart.getImage(Cartridge::ImageScope::PROGRAM);
-  const std::less_equal<const uInt8*> before;
+  const std::less_equal<> before;
 
   if(!program.empty() && before(image.data(), program.data()) &&
      before(program.data() + program.size(), image.data() + image.size()))
@@ -92,10 +92,11 @@ std::optional<Int32> CartDisassemblyWriter::bankPosition(uInt16 bank, uInt16 add
   const Int32 start = address & myCartDebug.mySystem.addressMask();
   std::optional<Int32> position;
   for(const auto& window: cart.addressWindows())
-    if(window.source == Cartridge::WindowSource::PROGRAM &&
-       window.start >= start && window.start < start + size)
+    if(const Int32 distance = window.start - start;
+       window.source == Cartridge::WindowSource::PROGRAM &&
+       distance >= 0 && distance < size)
     {
-      const Int32 p = myProgramStart + I32(window.offset) - (window.start - start);
+      const Int32 p = myProgramStart + I32(window.offset) - distance;
       if(position && *position != p)
         return std::nullopt;
       position = p;
@@ -113,7 +114,8 @@ Debugger::BankView CartDisassemblyWriter::copyBank(uInt16 bank, uInt16 address) 
   Debugger::BankView view;
 
   // Banks can be incomplete in the file
-  const auto fileByte = [&](Int32 pos) -> uInt8 {
+  const auto fileByte = [&](uInt32 i) -> uInt8 {
+    const Int32 pos = position ? *position + I32(i) : -1;
     return pos >= 0 && std::cmp_less(pos, myFile.size()) ? myFile[U32(pos)] : 0;
   };
 
@@ -137,7 +139,7 @@ Debugger::BankView CartDisassemblyWriter::copyBank(uInt16 bank, uInt16 address) 
   else
     for(uInt32 i = 0; i < size; ++i)
     {
-      view.data.push_back(fileByte(*position + I32(i)));
+      view.data.push_back(fileByte(i));
       view.flags.push_back(myCartDebug.getBankAccessFlags(bank, U16(i)));
       view.counters.push_back(cart.getBankAccessCounter(bank, U16(i)));
     }
@@ -154,7 +156,7 @@ Debugger::BankView CartDisassemblyWriter::copyBank(uInt16 bank, uInt16 address) 
     for(uInt32 addr = std::max(window.start, view.start); addr < end; ++addr)
     {
       const uInt32 i = addr - view.start;
-      const uInt8 value = fileByte(*position + I32(i));
+      const uInt8 value = fileByte(i);
       // Code can run in RAM which was loaded from the file
       const bool isCode = value == view.data[i] && cart.romBankCount() == 1 &&
         Bitmask::Enum{view.flags[i]}.any_of(Device::CODE);
@@ -217,7 +219,7 @@ string CartDisassemblyWriter::save(string path)
 
   CartDebug::Disassembly disasm;
   disasm.list.reserve(2048);
-  Cartridge& cart = myCartDebug.myConsole.cartridge();
+  const Cartridge& cart = myCartDebug.myConsole.cartridge();
   const uInt16 romBankCount = cart.romBankCount();
   const bool multiBank = romBankCount > 1;
 

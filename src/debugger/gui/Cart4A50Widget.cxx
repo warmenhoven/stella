@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -74,13 +74,13 @@ Cartridge4A50Widget::Cartridge4A50Widget(
     addFocusWidget(ram);
   };
 
-  addRegion(myLowerLbl,  "Set lower 2K region ($F000 - $F7FF):",
+  addRegion(myLowerLbl,  "Set lower 2K region ($F000 - $F7FF)",
             myROMLowerLbl,  myROMLower,  items32,  Cmd::RomLowerChanged,
             myRAMLowerLbl,  myRAMLower,  items16,  Cmd::RamLowerChanged);
-  addRegion(myMiddleLbl, "Set middle 1.5K region ($F800 - $FDFF):",
+  addRegion(myMiddleLbl, "Set middle 1.5K region ($F800 - $FDFF)",
             myROMMiddleLbl, myROMMiddle, items32,  Cmd::RomMiddleChanged,
             myRAMMiddleLbl, myRAMMiddle, items16,  Cmd::RamMiddleChanged);
-  addRegion(myHighLbl,   "Set high 256B region ($FE00 - $FEFF):",
+  addRegion(myHighLbl,   "Set high 256B region ($FE00 - $FEFF)",
             myROMHighLbl,   myROMHigh,   items256, Cmd::RomHighChanged,
             myRAMHighLbl,   myRAMHigh,   items128, Cmd::RamHighChanged);
 

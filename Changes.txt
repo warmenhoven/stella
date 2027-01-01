@@ -166,6 +166,11 @@
     - QuadTari now saves and resets its two attached controllers
     - A new SaveKey/AtariVox no longer sometimes loads stale EEPROM data
 
+  * Power-on options now support all controllers, not just joysticks; the
+    controllers can be selected, and the items which can be held down
+    depend on them.  '-holdjoy0' and '-holdjoy1' accept more buttons and
+    keyboard controller keys (issue #233).
+
   * Fixed several long-standing bugs and crashes:
     - KidVid onscreen message showing the wrong game name
     - Launcher 'Go Up' button in the bottom bar not working (issue #1047)
@@ -177,6 +182,8 @@
     - Crash when exiting while a PlusROM request is still running
     - Crash in '-profile' mode with Supercharger ROMs
     - KidVid leaking an audio stream for every song played or skipped
+    - Pressing OK in some settings dialogs enabled the sound again in the
+      debugger, in menus and after muting it
     - Small memory leaks in the UI
     - '-listrominfo' output in the wrong order
     - Potential memory corruption in DPC+ and CDF (issue #127)
@@ -262,6 +269,10 @@
     - Fixed CDFJ+/CDF fast-fetch false trigger; thanks to Andrew Davie
       (issue #1190)
     - Fixed similar DPC+ fast-fetch false trigger (issue #745)
+    - ARM cycle counting (developer mode) now closely matches a real
+      Harmony cart, including Flash timing, driver and audio overhead
+      (issue #757); 'dev.thumb.cyclefactor' and 'dev.thumb.mammode' are
+      reset to their new defaults (1.0 and auto)
     - Fixed third music voice in CTY (Chetiry) cutting off held notes
     - Fixed writes to $1FFC not switching banks for FC (issue #1216)
     - Fixed zero page indexed reads (zp,X and zp,Y) not wrapping within
@@ -304,9 +315,8 @@
       so it was never auto-loaded
     - Fixed debugger Rewind/Unwind/Run tooltips showing the wrong keys
     - Fix controller widget crash in I/O tab in certain cases (issue #954)
-    - Fixed a possible crash in the I/O tab after the controller type was
-      changed; the old controller's widget is disabled until the next
-      ROM load
+    - Fixed possible crashes in the I/O tab after changing controllers;
+      the tab now always shows the current ones
     - Improve AR/Supercharger debugger area (issue #200)
     - Fixed Step and Trace (buttons and prompt commands) doing nothing
       when stepping from a breakpoint address
@@ -425,6 +435,8 @@
       at a time instead of in bulk
     - TIA rendering; eliminated per-pixel multiplies and divides in hot path
     - TIA and audio processing: about 10% less CPU
+    - ARM emulation: about 40% less CPU, which speeds up emulation of
+      ARM games by up to ~15% (issue #945)
     - LinkedObjectPool switched from std::list to std::vector (cache-friendly)
     - PNGLibrary; zero-copy loading implemented
     - JPGLibrary; files now loaded once (previously loaded twice: once for

@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -691,7 +691,7 @@ void MemViewWidget::handleCommand(CommandSender* sender, GuiCmd::Code cmd,
 
         if (address.valid)
         {
-          Debugger& debugger = instance().debugger();
+          const Debugger& debugger = instance().debugger();
 
           // Build debugger command
           string command;
@@ -703,7 +703,7 @@ void MemViewWidget::handleCommand(CommandSender* sender, GuiCmd::Code cmd,
             if (myParams.myBaseAddress & QUERY_RAM_ADDRESS)
               bank = cart.ramBankCount() > 0 ? bank + cart.romBankCount() : cart.bankCount();
 
-            if (bank < cart.bankCount())
+            if (std::cmp_less(bank, cart.bankCount()))
               command = std::format("break ${:X} #{}", address.read, bank);
             else
               command = std::format("break ${:X}", address.read);

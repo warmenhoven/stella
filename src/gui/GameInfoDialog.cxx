@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -406,7 +406,7 @@ void GameInfoDialog::addControllersTab()
   wid.push_back(mySwapPaddles);
 
   // Paddles
-  myPaddlesCenter = new LabelWidget(pane, _font, "Paddles center:");
+  myPaddlesCenter = new LabelWidget(pane, _font, "Paddles center");
 
   myPaddleXCenterLbl = new LabelWidget(pane, _font, "X");
   myPaddleXCenter = new SliderWidget(pane, _font, 0, Cmd::PaddleXCenterChanged, 6, "px", 0 , true);

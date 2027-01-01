@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -141,7 +141,7 @@ void CartridgeEnhancedWidget::createPlusROM()
   if(!myCart.isPlusROM())
     return;
 
-  myPlusROMLbl = new LabelWidget(_boss, _font, "PlusROM:");
+  myPlusROMLbl = new LabelWidget(_boss, _font, "PlusROM");
 
   myPlusROMHostLbl = new LabelWidget(_boss, _font, "Host");
   myPlusROMHostWidget = new EditTextWidget(_boss, _font, 1,
@@ -162,7 +162,7 @@ void CartridgeEnhancedWidget::createPlusROM()
   myPlusROMReceiveWidget->setEditable(false);
 
   // The fields line up with the ROM info fields above them, their labels indented
-  // under the "PlusROM:" header (alignLabels narrows their column by exactly the
+  // under the "PlusROM" header (alignLabels narrows their column by exactly the
   // indent, so the fields still meet)
   const int indent = _fontWidth * 2;
 
@@ -269,7 +269,7 @@ string CartridgeEnhancedWidget::bankState()
     result = "Segments: ";
     for(int seg = 0; std::cmp_less(seg, bankSegs()); ++seg)
     {
-      const int bank = myCart.getBank(U16(seg << myCart.myBankShift));
+      const int bank = myCart.getBank(U16(U32(seg) << myCart.myBankShift));
       const bool isRamBank = std::cmp_greater_equal(bank, myCart.romBankCount());
       if(seg > 0) result += " / ";
       result += std::format("#{}", bank - (isRamBank ? myCart.romBankCount() : 0));
@@ -308,7 +308,7 @@ uInt16 CartridgeEnhancedWidget::bankSegs() const
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 uInt16 CartridgeEnhancedWidget::selectedBank(int seg) const
 {
-  return myCart.getBank(U16(seg << myCart.myBankShift));
+  return myCart.getBank(U16(U32(seg) << myCart.myBankShift));
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

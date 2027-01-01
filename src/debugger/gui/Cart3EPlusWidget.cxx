@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -222,7 +222,7 @@ void Cartridge3EPlusWidget::updateUIState()
   // Set contents for actual banks number and type (@ each even index)
   for(int seg = 0; std::cmp_less(seg, myCart3EP.myBankSegs); ++seg)
   {
-    const uInt16 bank = myCart.getBank(U16(seg << myCart3EP.myBankShift));
+    const uInt16 bank = myCart.getBank(U16(U32(seg) << myCart3EP.myBankShift));
     const size_t bank_off = SZT(seg) * 2;
 
     if(bank >= myCart.romBankCount()) // was RAM mapped here?

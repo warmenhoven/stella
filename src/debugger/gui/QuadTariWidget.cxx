@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -41,8 +41,6 @@ QuadTariWidget::QuadTariWidget(GuiObject* boss, const GUI::Font& font,
   // NOLINTBEGIN(cppcoreguidelines-prefer-member-initializer)
   myFirst   = addController(boss, *qt.myFirstController, false);
   mySecond  = addController(boss, *qt.mySecondController, true);
-  myFirstType  = qt.myFirstController->type();
-  mySecondType = qt.mySecondController->type();
   myPointer = new LabelWidget(boss, font, "  ");
   // NOLINTEND(cppcoreguidelines-prefer-member-initializer)
 
@@ -106,16 +104,4 @@ void QuadTariWidget::loadConfig()
   const bool first = !(instance().console().tia().registerValue(VBLANK) & 0x80U);
 
   myPointer->setLabel(first ? "<-" : "->");
-}
-
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-bool QuadTariWidget::rebindEmbedded(const QuadTari& qt)
-{
-  if(qt.myFirstController->type() != myFirstType ||
-     qt.mySecondController->type() != mySecondType)
-    return false;
-
-  myFirst->rebindController(*qt.myFirstController);
-  mySecond->rebindController(*qt.mySecondController);
-  return true;
 }

@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -541,6 +541,36 @@ int Dialog::addToFocusList(const WidgetArray& list, const TabWidget* w, int tabI
     focus[id].widget = list[0];
 
   return I32(focus.size());
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void Dialog::clearFocusList(const TabWidget* w, int tabId)
+{
+  assert(w && w->getID() < _myTabList.size());
+
+  // The mouse may be over any of the widgets, including those without focus
+  if(_mouseWidget)
+  {
+    _mouseWidget->handleMouseLeft();
+    _mouseWidget = nullptr;
+  }
+  _dragWidget = nullptr;
+  tooltip().update(nullptr, Common::Point());
+
+  FocusList& focus = _myTabList[w->getID()].focus;
+  if(std::cmp_greater_equal(tabId, focus.size()))
+    return;
+
+  const WidgetArray& list = focus[tabId].list;
+  if(_focusedWidget && Widget::isWidgetInList(list, _focusedWidget))
+  {
+    _focusedWidget->lostFocus();
+    _focusedWidget = nullptr;
+  }
+  std::erase_if(_focusList,
+                [&](Widget* fw) { return Widget::isWidgetInList(list, fw); });
+
+  focus[tabId] = Focus{};
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

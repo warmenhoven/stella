@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -138,6 +138,23 @@ void Debugger::initialize()
   myCartDebug->setDebugWidget(myDialog->cartDebug());
 
   saveOldState();
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void Debugger::updateControllers()
+{
+  myDialog->rebuildRiotTab();
+
+  // As in initialize() and changeFont(): the minimum may now exceed our size
+  const Common::Size minSize = dialogMinSize();
+  auto& fb = myOSystem.frameBuffer();
+  if(myOSystem.eventHandler().state() == EventHandlerState::DEBUGGER)
+    fb.growWindowTo(minSize);
+  else
+  {
+    const Common::Size& d = fb.desktopSize(BufferType::Debugger);
+    mySize.clamp(minSize.w, d.w, minSize.h, d.h);
+  }
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -696,7 +713,7 @@ std::optional<size_t> Debugger::bankViewIndex(uInt16 addr) const
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 uInt8 Debugger::peek(uInt16 addr, Device::AccessType flags)
 {
-  if(const auto index = bankViewIndex(addr); index)
+  if(const auto index = bankViewIndex(addr); myBankView && index)
   {
     myBankView->flags[*index] |= flags;
     return myBankView->data[*index];
@@ -738,7 +755,7 @@ int Debugger::dpeekAsInt(int addr, Device::AccessType flags)
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 Device::AccessType Debugger::getAccessFlags(uInt16 addr) const
 {
-  if(const auto index = bankViewIndex(addr); index)
+  if(const auto index = bankViewIndex(addr); myBankView && index)
     return myBankView->flags[*index];
 
   return mySystem->getAccessFlags(addr);
@@ -747,7 +764,7 @@ Device::AccessType Debugger::getAccessFlags(uInt16 addr) const
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void Debugger::setAccessFlags(uInt16 addr, Device::AccessType flags)
 {
-  if(const auto index = bankViewIndex(addr); index)
+  if(const auto index = bankViewIndex(addr); myBankView && index)
     myBankView->flags[*index] |= flags;
   else
     mySystem->setAccessFlags(addr, flags);
@@ -756,7 +773,7 @@ void Debugger::setAccessFlags(uInt16 addr, Device::AccessType flags)
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 Device::AccessCounter Debugger::getAccessCounter(uInt16 addr) const
 {
-  if(const auto index = bankViewIndex(addr); index)
+  if(const auto index = bankViewIndex(addr); myBankView && index)
     return myBankView->counters[*index];
 
   return mySystem->getAccessCounter(addr);

@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -158,7 +158,7 @@ void DeveloperDialog::addEmulationTab(const GUI::Font& font)
   wid.push_back(myPlusRomWidget);
 
   // Randomize items
-  myLoadingROMLbl = new LabelWidget(pane, font, "When loading a ROM:");
+  myLoadingROMLbl = new LabelWidget(pane, font, "When loading a ROM");
   wid.push_back(myLoadingROMLbl);
 
   myRandomBankWidget = new CheckboxWidget(pane, font, "Random startup bank");
@@ -197,7 +197,7 @@ void DeveloperDialog::addEmulationTab(const GUI::Font& font)
   wid.push_back(myUndrivenPinsWidget);
 
 #ifdef DEBUGGER_SUPPORT
-  myPortBreakLbl = new LabelWidget(pane, font, "Break on:");
+  myPortBreakLbl = new LabelWidget(pane, font, "Break on");
   myRWPortBreakWidget = new CheckboxWidget(pane, font, "Reads from write ports");
   myRWPortBreakWidget->setToolTip("Cause reads from write ports to interrupt\n"
                                   "emulation and enter debugger.");

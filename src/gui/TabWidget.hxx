@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -86,6 +86,9 @@ class TabWidget : public Widget, public CommandSender
     // pane is always registered with its tab (see also setParentWidget, for
     // composite content parented directly to us)
     void setPaneWidget(int tabID, TabPaneWidget* pane);
+    // Deletes a tab's widgets, so its content can be created anew.  Nothing may
+    // still refer to them (see Dialog::clearFocusList)
+    void clearTab(int tabID);
     // A tab's content widget, or null if the dialog registered none for it
     Widget* parentWidget(int tabID);
 

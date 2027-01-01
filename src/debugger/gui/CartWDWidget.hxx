@@ -8,7 +8,7 @@
 //  SS  SS   tt   ee      ll   ll  aa  aa
 //   SSSS     ttt  eeeee llll llll  aaaaa
 //
-// Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony
+// Copyright (c) 1995-2027 by Bradford W. Mott, Stephen Anthony
 // and the Stella Team
 //
 // See the file "License.txt" for information on usage and redistribution of
@@ -30,11 +30,12 @@ class CartridgeWDWidget : public CartridgeEnhancedWidget
                       CartridgeWD& cart);
     ~CartridgeWDWidget() override = default;
 
+    string bankState() override;
+
   protected:
     string manufacturer() override { return "Wickstead Design"; }
     string description() override;
     string hotspotStr(int bank, int seg = 0, bool prefix = false) override;
-    string bankState() override;
 
     // The hotspots select a configuration for all segments, not a bank
     uInt16 bankSegs() const override { return 1; }
